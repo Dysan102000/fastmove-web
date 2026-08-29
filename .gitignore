@@ -1,0 +1,9 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+
+# Nothing built by a build step here (static site), but keep common cruft out
+*.swp

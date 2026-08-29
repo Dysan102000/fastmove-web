@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# Google AdSense crawlers
+User-agent: Mediapartners-Google
+Allow: /
+
+# Sitemap references
+Sitemap: https://fastmove.click/sitemap.xml
+
+# Disallow staging/private areas
+Disallow: /backend/
+Disallow: /admin/
