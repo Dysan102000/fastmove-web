@@ -1,0 +1,225 @@
+# FastMove.Click — Static hosting on AWS (S3 + CloudFront)
+#
+# Topology (single CloudFront distribution in front of the whole domain):
+#   - /app/*      -> QuoteFramework  S3 bucket (customer quote calculator)
+#   - /dispatch/* -> Quote DispatchHub S3 bucket (provider dashboard)
+#   - default      -> Dynadot marketing site (custom origin), so the existing
+#                     Dynadot root keeps serving the marketing pages.
+#
+# After deploy, create a CNAME at Dynadot pointing fastmove.click (and www) at
+# the CloudFront distribution domain name. The marketing root stays on Dynadot.
+#
+# Deploy later (see AGENTS.md §6 and deploy/README.md):
+#   aws cloudformation deploy \
+#     --stack-name fastmove-static \
+#     --template-file fastmove-static-hosting.yaml \
+#     --parameter-overrides \
+#         QuoteBucketName=fastmove-quoteframework \
+#         DispatchBucketName=fastmove-dispatchhub \
+#         DynadotOriginDomain=fastmove.click \
+#         CertificateArn=arn:aws:acm:us-east-1:... \
+#     --capabilities CAPABILITY_IAM
+#
+# Notes:
+#   - Web App Firewall / HTTPS viewer cert are configured via parameters.
+#   - Buckets are private; CloudFront reads via Origin Access Control (OAC).
+#   - ACM certificate must be created in us-east-1 for CloudFront.
+
+AWSTemplateFormatVersion: "2010-09-09"
+Description: FastMove.Click static hosting — QuoteFramework (/app) + DispatchHub (/dispatch) on S3 + CloudFront, with Dynadot marketing origin as default.
+
+Parameters:
+  QuoteBucketName:
+    Type: String
+    Description: S3 bucket name for the QuoteFramework static build.
+    Default: fastmove-quoteframework
+  DispatchBucketName:
+    Type: String
+    Description: S3 bucket name for the Quote DispatchHub static build.
+    Default: fastmove-dispatchhub
+  DynadotOriginDomain:
+    Type: String
+    Description: Custom origin (Dynadot marketing site) served as the default CloudFront behavior.
+    Default: fastmove.click
+  DomainName:
+    Type: String
+    Description: Primary custom domain for CloudFront (also the Dynadot root).
+    Default: fastmove.click
+  Aliases:
+    Type: CommaDelimitedList
+    Description: CloudFront alternate domain aliases.
+    Default: "fastmove.click,www.fastmove.click"
+  CertificateArn:
+    Type: String
+    Description: ARN of an ACM certificate (must be in us-east-1) for the custom domain.
+    Default: ""
+  PriceClass:
+    Type: String
+    Default: PriceClass_100
+    AllowedValues: [PriceClass_100, PriceClass_200, PriceClass_All]
+    Description: CloudFront price class (the more regions, the higher the cost).
+
+Conditions:
+  HasCertificate: !Not [!Equals [!Ref CertificateArn, ""]]
+
+Resources:
+  # ---------- S3 buckets (private, web hosting via CloudFront OAC) ----------
+  QuoteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref QuoteBucketName
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  DispatchBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref DispatchBucketName
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # -------- Origin Access Control (CloudFront -> S3, no public buckets) -----
+  QuoteOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub quote-oac-${AWS::StackName}
+        Description: Grants CloudFront read access to the QuoteFramework bucket.
+        SigningBehavior: always
+        SigningProtocol: sigv4
+        OriginAccessControlOriginType: s3
+
+  DispatchOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub dispatch-oac-${AWS::StackName}
+        Description: Grants CloudFront read access to the DispatchHub bucket.
+        SigningBehavior: always
+        SigningProtocol: sigv4
+        OriginAccessControlOriginType: s3
+
+  # Bucket policies allow only the CloudFront distribution to read objects.
+  QuoteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref QuoteBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${QuoteBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${QuoteDistribution}
+
+  DispatchBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DispatchBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${DispatchBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${QuoteDistribution}
+
+  # ------------------------------ CloudFront --------------------------------
+  QuoteDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: FastMove.Click — QuoteFramework (/app) + DispatchHub (/dispatch)
+        Enabled: true
+        PriceClass: !Ref PriceClass
+        HttpVersion: http2
+        DefaultRootObject: index.html
+        Aliases: !Ref Aliases
+        ViewerCertificate: !If
+          - HasCertificate
+          - AcmCertificateArn: !Ref CertificateArn
+            SslSupportMethod: sni-only
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: quote-origin
+            DomainName: !GetAtt QuoteBucket.RegionalDomainName
+            OriginAccessControlId: !Ref QuoteOAC
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+          - Id: dispatch-origin
+            DomainName: !GetAtt DispatchBucket.RegionalDomainName
+            OriginAccessControlId: !Ref DispatchOAC
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+          - Id: dynadot-origin
+            DomainName: !Ref DynadotOriginDomain
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+        DefaultCacheBehavior:
+          TargetOriginId: dynadot-origin
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # CachingOptimized
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # CORS-CustomOrigin
+        CacheBehaviors:
+          - PathPattern: /app*
+            TargetOriginId: quote-origin
+            ViewerProtocolPolicy: redirect-to-https
+            Compress: true
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c65013ea3d # CORS-S3Origin
+          - PathPattern: /dispatch*
+            TargetOriginId: dispatch-origin
+            ViewerProtocolPolicy: redirect-to-https
+            Compress: true
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c65013ea3d # CORS-S3Origin
+          - PathPattern: /app/*/
+            TargetOriginId: quote-origin
+            ViewerProtocolPolicy: redirect-to-https
+            Compress: true
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c65013ea3d
+          - PathPattern: /dispatch/*/
+            TargetOriginId: dispatch-origin
+            ViewerProtocolPolicy: redirect-to-https
+            Compress: true
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c65013ea3d
+
+Outputs:
+  QuoteBucketName:
+    Value: !Ref QuoteBucket
+  DispatchBucketName:
+    Value: !Ref DispatchBucket
+  CloudFrontDistributionId:
+    Value: !Ref QuoteDistribution
+  CloudFrontDomainName:
+    Value: !GetAtt QuoteDistribution.DomainName
+  Comment:
+    Value: "Deploy: aws s3 sync dist/ s3://<bucket> --delete, then create a CNAME at Dynadot from fastmove.click -> CloudFrontDomainName."
