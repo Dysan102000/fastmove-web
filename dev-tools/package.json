@@ -1,0 +1,23 @@
+{
+  "name": "fastmove-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FastMove.Click monorepo launcher — run the QuoteFramework, DispatchHub, and marketing site locally with one command.",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n QUOTE,HUB,WEB -c cyan,magenta,green \"npm:dev:quote\" \"npm:dev:hub\" \"npm:dev:web\"",
+    "dev:quote": "npm run dev --prefix ../../QuoteFramework",
+    "dev:hub": "npm run dev --prefix \"../../Quote DispatchHub\" -- --port 3001",
+    "dev:web": "node scripts/serve-web.mjs",
+    "build": "concurrently -n QUOTE,HUB -c cyan,magenta \"npm:build:quote\" \"npm:build:hub\"",
+    "build:quote": "npm run build --prefix ../../QuoteFramework",
+    "build:hub": "npm run build --prefix \"../../Quote DispatchHub\"",
+    "lint": "concurrently -n QUOTE,HUB -c cyan,magenta \"npm:lint:quote\" \"npm:lint:hub\"",
+    "lint:quote": "npm run lint --prefix ../../QuoteFramework",
+    "lint:hub": "npm run lint --prefix \"../../Quote DispatchHub\"",
+    "gen:geo": "node ../generate-geo-pages.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

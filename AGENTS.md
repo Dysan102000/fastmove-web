@@ -108,15 +108,34 @@ coords → local content → service combos) rather than hand-writing each one.
 All three components share the same underlying stack (React + Vite + Tailwind).
 The `web/` marketing site, however, is **static HTML** with no build step.
 
+**Shared dev launcher (monorepo tooling):** a copy of the root one-command
+launcher lives in **`dev-tools/`** (root `package.json` + `scripts/serve-web.mjs`
++ `LOCAL_DEV.md`). From `web/dev-tools/`, run `npm install` (first time), then:
+
+- **Run all three locally:** `npm run dev` → QuoteFramework on `:3000`,
+  DispatchHub on `:3001`, web/ on `:8080` (stop all with `Ctrl+C`).
+- **Individual servers:** `npm run dev:quote`, `npm run dev:hub`, `npm run dev:web`.
+- **Build both apps:** `npm run build` → outputs to each app `dist/`.
+- **Type-check / lint both apps:** `npm run lint` → `tsc --noEmit` (no `any`).
+- **Regenerate geo pages:** `npm run gen:geo` (from `web/geo-data.mjs`).
+- Full how-to: `LOCAL_DEV.md` (also at the workspace root).
+
+Note: `dev-tools/` is helper tooling only — it is NOT part of the static site
+Dynadot serves. Do not upload it to Dynadot.
+
 ### QuoteFramework & Quote DispatchHub
-- **Run locally:** `npm install` then `npm run dev` (Vite on `--port 3000`).
+- **Run locally:** via the shared launcher above (QuoteFramework `:3000`,
+  DispatchHub `:3001`). Each app's own script uses Vite `--port=3000`; the
+  launcher overrides the Hub to `3001`.
 - **Build:** `npm run build` → outputs to `dist/`.
 - **Type-check / lint:** `npm run lint` → `tsc --noEmit` (must pass — no `any`).
 - **Env:** optional `.env.local` with `GEMINI_API_KEY`, `APP_URL`
   (see each `.env.example`). Never commit secrets.
 
 ### web/ (marketing site)
-- No build step. Static HTML + the Tailwind Play CDN + inline JS.
+- No build step. Static HTML + the Tailwind Play CDN + inline JS. Served locally
+  on `:8080` by `dev-tools/scripts/serve-web.mjs` (or `scripts/serve-web.mjs` at
+  the workspace root).
 - Edit the HTML directly; keep the shared brand palette (teal `#337E83`, navy
   `#38538D`, gold `#E0A32B`) and Inter typography consistent.
 
