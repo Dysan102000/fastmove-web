@@ -136,6 +136,12 @@ Dynadot serves. Do not upload it to Dynadot.
 - No build step. Static HTML + the Tailwind Play CDN + inline JS. Served locally
   on `:8080` by `dev-tools/scripts/serve-web.mjs` (or `scripts/serve-web.mjs` at
   the workspace root).
+- **Styling is a precompiled CSS file** (`web/assets/tailwind.css`) — do NOT use
+  the runtime `cdn.tailwindcss.com` (it now ships Tailwind v4 and ignores the
+  v3 `tailwind.config`, which rendered the site unstyled). After changing
+  utility classes, rebuild: `cd web/dev-tools && npm run css:build`
+  (config in `dev-tools/`, includes `@tailwindcss/typography` for blog/prose).
+  Ship `web/assets/` with any Dynadot upload.
 - Edit the HTML directly; keep the shared brand palette (teal `#337E83`, navy
   `#38538D`, gold `#E0A32B`) and Inter typography consistent.
 

@@ -90,7 +90,7 @@ function renderPage(page) {
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="/assets/tailwind.css" />
 <style>
 :root { --primary:#337E83; --primary-dark:#275B60; --secondary:#38538D; --accent:#E0A32B; --ink:#16263A; --muted:#5B6B7B; --surface:#F6F9F9; --border:#E3EBEB; }
 html { font-family:'Inter',system-ui,sans-serif; }

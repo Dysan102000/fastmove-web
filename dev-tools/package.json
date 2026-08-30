@@ -15,9 +15,12 @@
     "lint": "concurrently -n QUOTE,HUB -c cyan,magenta \"npm:lint:quote\" \"npm:lint:hub\"",
     "lint:quote": "npm run lint --prefix ../../QuoteFramework",
     "lint:hub": "npm run lint --prefix \"../../Quote DispatchHub\"",
-    "gen:geo": "node ../generate-geo-pages.mjs"
+    "gen:geo": "node ../generate-geo-pages.mjs",
+    "css:build": "tailwindcss -c tailwind.config.js -i tailwind-input.css -o ../assets/tailwind.css --minify"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "@tailwindcss/typography": "^0.5.20",
+    "concurrently": "^9.1.2",
+    "tailwindcss": "^3.4.19"
   }
 }

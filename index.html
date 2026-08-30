@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js');</script>
   <title>FastMove.Click — Moving, Restoration & Deep Cleaning Marketplace</title>
   <meta name="description" content="FastMove.Click unites furniture moving, restoration, and deep carpet cleaning into one trusted marketplace. Instant quotes, escrow protection, and verified pros." />
 
@@ -12,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <!-- Tailwind Play CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/tailwind.css" />
 
   <!-- Root CSS variables: extracted from FastMove.Click logo (teal / navy / gold) -->
   <style>
@@ -48,53 +49,16 @@
     .card-lift { transition: transform .25s ease, box-shadow .25s ease; }
     .card-lift:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgba(22,38,58,.28); }
 
-    /* soft fade-in on scroll */
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
-    .reveal.is-visible { opacity: 1; transform: none; }
+    /* soft fade-in on scroll (gated on .js so content stays visible until JS is confirmed) */
+    .js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
+    .js .reveal.is-visible { opacity: 1; transform: none; }
 
     /* floating badge on hero image */
     @keyframes floaty { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-8px);} }
     .floaty { animation: floaty 5s ease-in-out infinite; }
   </style>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            // Mirrors the :root palette above (hex literals so opacity
-            // modifiers like /60 work reliably in Tailwind v3).
-            brand: {
-              DEFAULT: '#337E83',
-              dark: '#275B60',
-              deep: '#1E4C4F',
-              tint: '#E4F1F1',
-            },
-            navy: {
-              DEFAULT: '#38538D',
-              dark: '#2C4170',
-              deep: '#101B30',
-              tint: '#E9EDF5',
-            },
-            gold: {
-              DEFAULT: '#E0A32B',
-              dark: '#A97A14',
-              tint: '#FBF3DF',
-            },
-            ink: '#16263A',
-            muted: '#5B6B7B',
-            surface: '#F6F9F9',
-            line: '#E3EBEB',
-          },
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          boxShadow: {
-            nav: '0 2px 20px rgba(22,38,58,.08)',
-            soft: '0 10px 30px -12px rgba(22,38,58,.18)',
-          },
-        },
-      },
-    };
-  </script>
+  
 
   <!-- JSON-LD Structured Data -->
   <script type="application/ld+json">

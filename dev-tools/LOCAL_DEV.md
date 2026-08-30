@@ -46,6 +46,10 @@ npm run dev:web      # 8080
 
 1. Start `npm run dev`.
 2. Edit files — Vite hot-reloads the SPAs instantly; refresh the web/ browser tab for static HTML.
+   If you add or change any **web/** Tailwind classes, rebuild the compiled stylesheet first:
+   ```powershell
+   npm run css:build   # regenerates web/assets/tailwind.css (run from web/dev-tools when using the root launcher)
+   ```
 3. Before you deploy, type-check everything (must pass, no `any`):
    ```powershell
    npm run lint
@@ -78,7 +82,7 @@ at `http://localhost:3000`, then **flip them back** before deploying.
 |---|---|
 | QuoteFramework | Build → upload to **Netlify** (`fastmovequote.netlify.app`) |
 | DispatchHub | Not live yet → deploy to Netlify (own app) or AWS later |
-| web/ + geo pages | Build nothing (static) → **upload changed files** to Dynadot hosting (FTP/file manager). **Note: GitHub push alone does NOT update Dynadot** — it's a manual/snapshot publish. |
+| web/ + geo pages | Rebuild CSS if needed (`npm run css:build`) → **upload changed files INCLUDING the `web/assets/` folder** to Dynadot hosting (FTP/file manager). **Note: GitHub push alone does NOT update Dynadot** — it's a manual/snapshot publish. |
 
 > AWS (S3 + CloudFront) is prepared in `deploy/README.md` but deliberately **not applied**
 > yet to conserve cost until you're happy with quoting + dispatch. Once you are, follow
@@ -92,4 +96,5 @@ npm run dev                        # all 3 local servers
 npm run lint                       # type-check both apps
 npm run build                      # production build both apps
 npm run gen:geo                    # regenerate geo pages + sitemap
+npm run css:build                  # rebuild web/assets/tailwind.css after CSS/class changes
 ```
