@@ -18,7 +18,7 @@
     <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
       <a href="/" class="flex shrink-0 items-center gap-3"><img src="../imgs/fastmove_08.png" alt="FastMove.Click" class="h-11 w-auto object-contain" /></a>
       <div class="hidden lg:flex gap-8 text-sm font-semibold"><a href="/" class="text-muted hover:text-brand">Home</a><a href="index.html" class="text-muted hover:text-brand">Blog</a><a href="../about.html" class="text-muted hover:text-brand">About</a><a href="../contact.html" class="text-muted hover:text-brand">Contact</a></div>
-      <a href="https://fastmove.click" target="_blank" rel="noopener" class="rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-navy-deep">Get a Quote</a>
+      <a href="https://fastmove.click/app" target="_blank" rel="noopener" class="rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-navy-deep">Get a Quote</a>
     </nav>
   </header>
 
@@ -62,5 +62,17 @@
     </div>
   </footer>
   <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+<script>
+/* Local dev only: on localhost, route "Get a Quote" CTAs to the local
+   QuoteFramework (:3000) instead of the production /app origin. Prod is untouched. */
+(function () {
+  var local = location.hostname === "localhost" || location.hostname === "127.0.0.1" ? "http://localhost:3000" : null;
+  if (!local) return;
+  var linkBase = "https://fastmove.click/app";
+  Array.prototype.forEach.call(document.querySelectorAll("a[href^='" + linkBase + "']"), function (el) {
+    el.href = local + el.href.slice(linkBase.length);
+  });
+})();
+</script>
 </body>
 </html>

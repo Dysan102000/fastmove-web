@@ -35,6 +35,15 @@ This starts all three at once (keep this terminal open):
 
 Press `Ctrl+C` to stop all of them together.
 
+> **If WEB fails with `EADDRINUSE: address already in use :::8080`:** a previous
+> web server is still running (e.g. left from an earlier `npm run dev` or test).
+> Free the port and re-run:
+> ```powershell
+> Get-NetTCPConnection -LocalPort 8080 -State Listen   # note the OwningProcess pid
+> Stop-Process -Id <pid> -Force
+> npm run dev
+> ```
+
 ### Run only one at a time
 ```powershell
 npm run dev:quote    # 3000
@@ -67,14 +76,19 @@ Never hand-edit `web/<slug>/index.html`. Edit **`web/geo-data.mjs`**, then regen
 npm run gen:geo    # regenerates all web/<slug>/ pages + web/sitemap.xml
 ```
 
-## 5. Note on local-vs-production links
+## 5. Local-vs-production links (now automatic)
 
-While testing locally, the site's "Get a Quote" buttons and the geo-page calculator iframe
-point at **production** URLs (`fastmove.click`, `/app`, `fastmovequote.netlify.app`, ...).
-If you need to test the full funnel against the local app, temporarily point:
-- `BOOK_URL` in `web/index.html`, and
-- `APP_URL` in `web/generate-geo-pages.mjs` (+ re-run `npm run gen:geo`)
-at `http://localhost:3000`, then **flip them back** before deploying.
+"Get a Quote" CTAs and the geo-page estimator iframe **default to the production
+target** (`https://fastmove.click/app`) so search crawlers always see the real
+URL. When you open the site on **localhost**, a tiny inline script rewrites those
+links to the locally running QuoteFramework (`http://localhost:3000`) automatically,
+preserving any `?geo=` query — no manual URL swapping needed.
+
+- Detection lives in `web/index.html` (CTA buttons) and `web/generate-geo-pages.mjs`
+  (geo-page iframe + buttons, regenerated via `npm run gen:geo`). It fires only on
+  `localhost` / `127.0.0.1`; production is never touched.
+- If you serve the site on a LAN IP instead (e.g. `192.168.x.x`), add that hostname
+  to the detection in both files, or test against `localhost`.
 
 ## 6. Deploy / bring changes live
 

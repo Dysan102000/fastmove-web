@@ -39,8 +39,11 @@ User lands on a marketing/landing page (web/)
 ```
 
 - The **web** site's primary CTA (hero, pricing tiers, nav) points to
-  `https://fastmove.click` — i.e. it must link to the deployed **QuoteFramework**.
-  Keep those links consistent (`BOOK_URL` in `web/index.html`).
+  `https://fastmove.click/app` — i.e. it must link to the deployed **QuoteFramework**.
+  Keep those links consistent (`BOOK_URL` in `web/index.html`, `APP_URL` in
+  `web/generate-geo-pages.mjs`). The crawlable default is always `/app`; a small
+  inline script rewrites the CTAs/estimator iframe to `http://localhost:3000` only
+  when viewed on `localhost`, so the full funnel works locally with no manual edits.
 - The **DispatchHub** is the "back office" that receives quotes produced by the
   **QuoteFramework**. Its mock data (quotes, broadcasts, crews) already uses ZAR
   and Gauteng/Western Cape locations — mirror this realistic SA data when
@@ -165,9 +168,13 @@ Current/planned hosting:
   DispatchHub** on **AWS**.
 - **Chosen approach (static):** build each Vite SPA (`npm run build`) and serve
   the `dist/` output from **Amazon S3 + CloudFront** (CDN for fast South African
-  + global delivery, at low/static cost). Future backend (bookings DB, escrow,
+  + global delivery, at low/static cost). Future backend (bookings DB,
   payments) can be added later via API Gateway/Lambda/Express — not part of the
-  static baseline.
+  static baseline. Payments route through **PayFast** (South African gateway):
+  phase 1 is PayFast Web Integration + ITN webhook with direct settlement to the
+  FastMove merchant account (manual vendor payout); later phases use PayFast
+  Custom Integration/tokenization. There is **no escrow** — do not reintroduce
+  escrow or split-payout language.
 - DNS resolution between the Dynadot marketing root and the AWS-hosted apps
   (`/app` = QuoteFramework, `/dispatch` = DispatchHub) must be kept consistent
   with the `BOOK_URL` links in the web pages.

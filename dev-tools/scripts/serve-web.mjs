@@ -49,6 +49,16 @@ createServer(async (req, res) => {
       res.end("404 Not Found");
     }
   }
+}).on("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    console.error(`[WEB] Port ${PORT} is already in use — a previous dev server is still running.`);
+    console.error(`[WEB] Find it with:  Get-NetTCPConnection -LocalPort ${PORT} -State Listen`);
+    console.error(`[WEB] Stop it with:  Stop-Process -Id <pid> -Force`);
+    console.error(`[WEB] Then re-run 'npm run dev'.`);
+  } else {
+    console.error(err);
+  }
+  process.exit(1);
 }).listen(PORT, () => {
   console.log(`web/ preview: http://localhost:${PORT}`);
   console.log(`geo page sample: http://localhost:${PORT}/sandton/`);

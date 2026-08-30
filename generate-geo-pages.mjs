@@ -85,7 +85,7 @@ function renderPage(page) {
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${esc(services[0])} ${esc(page.suburb)} | FastMove.Click</title>
-<meta name="description" content="Book ${services.join(", ").toLowerCase()} in ${esc(page.suburb)}, ${esc(page.province)}. Instant 30-second quotes, vetted local crews, escrow-protected payments. ${page.agents} vetted trucks available today." />
+<meta name="description" content="Book ${services.join(", ").toLowerCase()} in ${esc(page.suburb)}, ${esc(page.province)}. Instant 30-second quotes, vetted local crews, PayFast-secured payments. ${page.agents} vetted trucks available today." />
 <link rel="canonical" href="${SITE_URL}/${page.slug}/" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -113,7 +113,7 @@ ${jsonLd(page)}
 <main class="max-w-7xl mx-auto px-4 py-12">
   <div class="text-center mb-8">
     <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">${esc(services[0])} in <span style="color:var(--primary)">${esc(page.suburb)}</span></h1>
-    <p class="mt-4 text-lg" style="color:var(--muted)">Instant quotes · Vetted local crews · Escrow-protected payments — ${esc(page.suburb)}, ${esc(page.province)}.</p>
+    <p class="mt-4 text-lg" style="color:var(--muted)">Instant quotes · Vetted local crews · PayFast-secured payments — ${esc(page.suburb)}, ${esc(page.province)}.</p>
     <div class="mt-4 space-x-2">${servicePills}</div>
   </div>
 
@@ -147,7 +147,7 @@ ${jsonLd(page)}
     </div>
     <div class="rounded-3xl border p-6" style="border-color:var(--border);background:var(--surface)">
       <h2 class="text-xl font-black">Book ${services.length} services in one request</h2>
-      <p class="mt-2 text-sm" style="color:var(--muted)">Bundle ${esc(services.join(", ").toLowerCase())} and get a single fixed quote with escrow protection.</p>
+      <p class="mt-2 text-sm" style="color:var(--muted)">Bundle ${esc(services.join(", ").toLowerCase())} and get a single fixed quote with PayFast-secured payment.</p>
       <a href="${APP_URL}?geo=${page.slug}" class="mt-5 inline-block rounded-full px-7 py-3 text-sm font-bold text-white" style="background:var(--primary)">Get My Free Quote</a>
     </div>
   </section>
@@ -162,6 +162,21 @@ ${jsonLd(page)}
   <p>FastMove.Click — Moving · Restoration · Deep Cleaning across Gauteng, South Africa.</p>
   <p class="mt-1">Serving ${esc(page.suburb)}, ${esc(page.province)} · Postal ${page.postalCode} · © 2026 FastMove.Click</p>
 </footer>
+
+<script>
+/* Local dev only: on localhost, route the estimator/CTAs to the local
+   QuoteFramework (:3000) instead of the production /app origin. Prod is untouched. */
+(function () {
+  var local = location.hostname === "localhost" || location.hostname === "127.0.0.1" ? "http://localhost:3000" : null;
+  if (!local) return;
+  var linkBase = "https://fastmove.click/app";
+  Array.prototype.forEach.call(document.querySelectorAll("a[href^='" + linkBase + "'], iframe[src^='" + linkBase + "']"), function (el) {
+    var attr = el.tagName === "IFRAME" ? "src" : "href";
+    var cur = el.getAttribute(attr);
+    el.setAttribute(attr, local + cur.slice(linkBase.length));
+  });
+})();
+</script>
 
 </body>
 </html>
