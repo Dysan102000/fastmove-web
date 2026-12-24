@@ -124,7 +124,7 @@ launcher lives in **`dev-tools/`** (root `package.json` + `scripts/serve-web.mjs
 - Full how-to: `LOCAL_DEV.md` (also at the workspace root).
 
 Note: `dev-tools/` is helper tooling only — it is NOT part of the static site
-Dynadot serves. Do not upload it to Dynadot.
+AWS serves. Do not upload it to the marketing S3 bucket.
 
 ### QuoteFramework & Quote DispatchHub
 - **Run locally:** via the shared launcher above (QuoteFramework `:3000`,
@@ -144,7 +144,7 @@ Dynadot serves. Do not upload it to Dynadot.
   v3 `tailwind.config`, which rendered the site unstyled). After changing
   utility classes, rebuild: `cd web/dev-tools && npm run css:build`
   (config in `dev-tools/`, includes `@tailwindcss/typography` for blog/prose).
-  Ship `web/assets/` with any Dynadot upload.
+  Ship `web/assets/` in the marketing S3 sync (see `deploy/README.md`).
 - Edit the HTML directly; keep the shared brand palette (teal `#337E83`, navy
   `#38538D`, gold `#E0A32B`) and Inter typography consistent.
 
@@ -160,29 +160,37 @@ Dynadot serves. Do not upload it to Dynadot.
 
 ## 6. Deployment (hosting topology)
 
-Current/planned hosting:
+**DEPLOYED on AWS (S3 + CloudFront).** The whole domain is served by a single
+CloudFront distribution (`EFBRHOZ00Z97N` → `d3687p2ihlk4ie.cloudfront.net`,
+account `860801567459`, region `us-east-1`) in front of three private S3 buckets:
 
-- The **Dynadot** domain (`fastmove.click`) currently serves what the user
-  treats as the marketing site / root.
-- **Target:** run and host the **QuoteFramework** app and the **Quote
-  DispatchHub** on **AWS**.
-- **Chosen approach (static):** build each Vite SPA (`npm run build`) and serve
-  the `dist/` output from **Amazon S3 + CloudFront** (CDN for fast South African
-  + global delivery, at low/static cost). Future backend (bookings DB,
-  payments) can be added later via API Gateway/Lambda/Express — not part of the
-  static baseline. Payments route through **PayFast** (South African gateway):
-  phase 1 is PayFast Web Integration + ITN webhook with direct settlement to the
-  FastMove merchant account (manual vendor payout); later phases use PayFast
-  Custom Integration/tokenization. There is **no escrow** — do not reintroduce
-  escrow or split-payout language.
-- DNS resolution between the Dynadot marketing root and the AWS-hosted apps
-  (`/app` = QuoteFramework, `/dispatch` = DispatchHub) must be kept consistent
-  with the `BOOK_URL` links in the web pages.
-- The AWS stack (S3 buckets, OAC, single CloudFront distribution in front of
-  the whole domain) is defined as **infrastructure-as-code** in
-  `deploy/cloudformation/fastmove-static-hosting.yaml`, with a full runbook in
-  `deploy/README.md`. It is **prepared but not yet applied** — deploy when
-  ready by following the runbook (run `aws login` first; AWS CLI 2.32+ required).
+- **Marketing root** (this `web/` site: landing, blog, legal, geo pages) → S3
+  bucket `fastmove-click-site-860801567459`, served by the distribution's default
+  behavior. Dynadot now only holds the domain registration/DNS.
+- **QuoteFramework** (`/app`) → bucket `fastmove-quoteframework` (prefix `app/`).
+- **Quote DispatchHub** (`/dispatch`) → bucket `fastmove-dispatchhub` (prefix
+  `dispatch/`).
+- A **CloudFront Function** `fastmove-router` (viewer-request) rewrites URLs for
+  directory-index + SPA fallback, so `/blog/`, `/sandton/`, `/app`, `/dispatch`
+  and client-side deep links all return 200.
+- Full runbook: `deploy/README.md`. The CloudFormation file in
+  `deploy/cloudformation/` is a **greenfield reference only (not applied)** — it
+  would conflict with the existing distribution/buckets.
+- Keep `BOOK_URL` (`web/index.html`) and `APP_URL`
+  (`web/generate-geo-pages.mjs`) at `https://fastmove.click/app`.
+- **WhatsApp / email notifications:** the marketing pages carry a floating
+  WhatsApp CTA and a footer/contact link to `wa.me/27798022161?text=FastMovEnquiry`;
+  the geo pages inject the same button (from `web/generate-geo-pages.mjs`), and
+  `web/contact.html` submits to **Web3Forms** (emails the owner). The booking flow
+  in `QuoteFramework/` emails the owner via Web3Forms and opens the same `wa.me`
+  click-to-chat — see the root `AGENTS.md` §6. The `serverless/` CDK backend is
+  optional and NOT deployed.
+- Future backend (bookings DB, payments) can be added via API
+  Gateway/Lambda/Express. Payments route through **PayFast** (South African
+  gateway): phase 1 is PayFast Web Integration + ITN webhook with direct
+  settlement to the FastMove merchant account (manual vendor payout); later
+  phases use PayFast Custom Integration/tokenization. There is **no escrow** — do
+  not reintroduce escrow or split-payout language.
 
 ## 7. GitHub
 
@@ -204,5 +212,5 @@ Rules:
   UI polish). Read before "fixing" pricing/location behavior.
 - `FasMoveColorList.txt` — brand palette reference.
 - `QuoteFramework.JPG` / `QuoteFrameworkNewLayout.JPG` — UI reference renders.
-- `deploy/README.md` — AWS S3 + CloudFront deployment runbook (IaC in
-  `deploy/cloudformation/`). Prepared but not yet applied.
+- `deploy/README.md` — AWS S3 + CloudFront runbook for the **live** site. The
+  CloudFormation file in `deploy/cloudformation/` is a greenfield reference only.

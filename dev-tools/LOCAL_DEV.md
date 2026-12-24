@@ -6,9 +6,9 @@ Short how-to for working on the three components locally, then bringing changes 
 
 | Component | Folder | Local URL | Live URL (today) |
 |---|---|---|---|
-| Marketing site + geo pages | `web/` | `http://localhost:8080` | `https://fastmove.click` (Dynadot) |
-| QuoteFramework (calculator) | `QuoteFramework/` | `http://localhost:3000` | `https://fastmovequote.netlify.app` (Netlify demo) |
-| DispatchHub (dashboard) | `Quote DispatchHub/` | `http://localhost:3001` | not deployed yet |
+| Marketing site + geo pages | `web/` | `http://localhost:8080` | `https://fastmove.click` (AWS S3 + CloudFront) |
+| QuoteFramework (calculator) | `QuoteFramework/` | `http://localhost:3000` | `https://fastmove.click/app` (AWS S3 + CloudFront) |
+| DispatchHub (dashboard) | `Quote DispatchHub/` | `http://localhost:3001` | `https://fastmove.click/dispatch` (AWS S3 + CloudFront) |
 
 ## 1. One-time setup (first time only)
 
@@ -92,15 +92,31 @@ preserving any `?geo=` query — no manual URL swapping needed.
 
 ## 6. Deploy / bring changes live
 
+All three surfaces are **live on AWS S3 + CloudFront** (one distribution,
+`EFBRHOZ00Z97N`). Dynadot only holds the domain registration/DNS.
+
 | Component | How it goes live |
 |---|---|
-| QuoteFramework | Build → upload to **Netlify** (`fastmovequote.netlify.app`) |
-| DispatchHub | Not live yet → deploy to Netlify (own app) or AWS later |
-| web/ + geo pages | Rebuild CSS if needed (`npm run css:build`) → **upload changed files INCLUDING the `web/assets/` folder** to Dynadot hosting (FTP/file manager). **Note: GitHub push alone does NOT update Dynadot** — it's a manual/snapshot publish. |
+| QuoteFramework | `npm run build` → `aws s3 sync "QuoteFramework\dist" "s3://fastmove-quoteframework/app" --delete` → `aws cloudfront create-invalidation --distribution-id EFBRHOZ00Z97N --paths "/*"` |
+| DispatchHub | `npm run build` → `aws s3 sync "Quote DispatchHub\dist" "s3://fastmove-dispatchhub/dispatch" --delete` → invalidate `/*` |
+| web/ + geo pages | Rebuild CSS if needed (`npm run css:build`) and `npm run gen:geo`, then `aws s3 sync ".\web" "s3://fastmove-click-site-860801567459"` (exclude `dev-tools/*`, `deploy/*`, `*.mjs`, `AGENTS.md`, `.gitignore`) → invalidate `/*` |
 
-> AWS (S3 + CloudFront) is prepared in `deploy/README.md` but deliberately **not applied**
-> yet to conserve cost until you're happy with quoting + dispatch. Once you are, follow
-> `deploy/README.md` to move both apps onto AWS and point `/app` + `/dispatch` at them.
+> Full runbook (topology, OAC, the `fastmove-router` CloudFront Function): `deploy/README.md`.
+> The CloudFormation file in `deploy/cloudformation/` is a **greenfield reference only** (not applied).
+
+### Booking notifications (free, no backend)
+
+On reservation the QuoteFramework emails the owner via **Web3Forms** and opens a
+`wa.me` click-to-chat. Configure `QuoteFramework/.env.local` (optional — a public
+Web3Forms key is built in):
+
+```
+VITE_OWNER_WHATSAPP=27798022161
+VITE_WEB3FORMS_KEY=40989425-248d-4fb1-b115-c8ed6bb0aac5
+```
+
+The `web/contact.html` form posts to the same Web3Forms key. The `serverless/`
+CDK app is **optional and not deployed**.
 
 ## Quick reference
 
@@ -110,5 +126,5 @@ npm run dev                        # all 3 local servers
 npm run lint                       # type-check both apps
 npm run build                      # production build both apps
 npm run gen:geo                    # regenerate geo pages + sitemap
-npm run css:build                  # rebuild web/assets/tailwind.css after CSS/class changes
+cd web\dev-tools && npm run css:build   # rebuild web/assets/tailwind.css after CSS/class changes
 ```

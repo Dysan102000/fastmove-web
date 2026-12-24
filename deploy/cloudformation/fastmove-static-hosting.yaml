@@ -1,32 +1,34 @@
-# FastMove.Click — Static hosting on AWS (S3 + CloudFront)
+# FastMove.Click — Static hosting on AWS (S3 + CloudFront)  [GREENFIELD REFERENCE]
 #
-# Topology (single CloudFront distribution in front of the whole domain):
-#   - /app/*      -> QuoteFramework  S3 bucket (customer quote calculator)
-#   - /dispatch/* -> Quote DispatchHub S3 bucket (provider dashboard)
-#   - default      -> Dynadot marketing site (custom origin), so the existing
-#                     Dynadot root keeps serving the marketing pages.
+# !!! THIS TEMPLATE IS NOT APPLIED. DO NOT DEPLOY AS-IS. !!!
 #
-# After deploy, create a CNAME at Dynadot pointing fastmove.click (and www) at
-# the CloudFront distribution domain name. The marketing root stays on Dynadot.
+# The live site was deployed by EXTENDING the pre-existing CloudFront
+# distribution `EFBRHOZ00Z97N` (which already owned the fastmove.click /
+# www.fastmove.click aliases and already served the marketing root from S3).
+# Creating a second distribution here would fail with an alias conflict, and the
+# bucket names below already exist. See deploy/README.md for the live topology
+# and the exact steps used. Reconcile/import before using this template.
 #
-# Deploy later (see AGENTS.md §6 and deploy/README.md):
-#   aws cloudformation deploy \
-#     --stack-name fastmove-static \
-#     --template-file fastmove-static-hosting.yaml \
-#     --parameter-overrides \
-#         QuoteBucketName=fastmove-quoteframework \
-#         DispatchBucketName=fastmove-dispatchhub \
-#         DynadotOriginDomain=fastmove.click \
-#         CertificateArn=arn:aws:acm:us-east-1:... \
-#     --capabilities CAPABILITY_IAM
+# This template documents the intended FROM-SCRATCH design (single CloudFront
+# distribution in front of the whole domain):
+#   - /app*      -> QuoteFramework  S3 bucket (customer quote calculator)
+#   - /dispatch* -> Quote DispatchHub S3 bucket (provider dashboard)
+#   - default    -> marketing site origin
+#
+# Differences from what is live (the live distribution):
+#   - default origin is the S3 marketing bucket (fastmove-click-site-...),
+#     not a Dynadot custom origin;
+#   - a CloudFront Function `fastmove-router` (viewer-request) is associated to
+#     the default and app behaviors for directory-index + SPA fallback;
+#   - the live distribution uses legacy ForwardedValues caching, not cache
+#     policies.
 #
 # Notes:
-#   - Web App Firewall / HTTPS viewer cert are configured via parameters.
 #   - Buckets are private; CloudFront reads via Origin Access Control (OAC).
 #   - ACM certificate must be created in us-east-1 for CloudFront.
 
 AWSTemplateFormatVersion: "2010-09-09"
-Description: FastMove.Click static hosting — QuoteFramework (/app) + DispatchHub (/dispatch) on S3 + CloudFront, with Dynadot marketing origin as default.
+Description: "[REFERENCE - NOT APPLIED] FastMove.Click greenfield static hosting — QuoteFramework (/app) + DispatchHub (/dispatch) on S3 + CloudFront. Live site was built by extending the existing distribution EFBRHOZ00Z97N; see deploy/README.md."
 
 Parameters:
   QuoteBucketName:
@@ -189,28 +191,28 @@ Resources:
             Compress: true
             AllowedMethods: [GET, HEAD, OPTIONS]
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
-            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c65013ea3d # CORS-S3Origin
+            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c650ea3fcf # CORS-S3Origin
           - PathPattern: /dispatch*
             TargetOriginId: dispatch-origin
             ViewerProtocolPolicy: redirect-to-https
             Compress: true
             AllowedMethods: [GET, HEAD, OPTIONS]
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
-            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c65013ea3d # CORS-S3Origin
+            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c650ea3fcf # CORS-S3Origin
           - PathPattern: /app/*/
             TargetOriginId: quote-origin
             ViewerProtocolPolicy: redirect-to-https
             Compress: true
             AllowedMethods: [GET, HEAD, OPTIONS]
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
-            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c65013ea3d
+            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c650ea3fcf
           - PathPattern: /dispatch/*/
             TargetOriginId: dispatch-origin
             ViewerProtocolPolicy: redirect-to-https
             Compress: true
             AllowedMethods: [GET, HEAD, OPTIONS]
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
-            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c65013ea3d
+            OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c650ea3fcf
 
 Outputs:
   QuoteBucketName:
@@ -222,4 +224,4 @@ Outputs:
   CloudFrontDomainName:
     Value: !GetAtt QuoteDistribution.DomainName
   Comment:
-    Value: "Deploy: aws s3 sync dist/ s3://<bucket> --delete, then create a CNAME at Dynadot from fastmove.click -> CloudFrontDomainName."
+    Value: "[REFERENCE ONLY - not applied]. Live: aws s3 sync dist/ s3://<bucket>/<prefix> --delete, then aws cloudfront create-invalidation. See deploy/README.md."

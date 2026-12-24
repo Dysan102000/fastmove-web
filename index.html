@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>document.documentElement.classList.add('js');</script>
-  <title>FastMove.Click — Moving, Restoration & Deep Cleaning Marketplace</title>
-  <meta name="description" content="FastMove.Click unites furniture moving, restoration, and deep carpet cleaning into one trusted marketplace. Instant quotes, PayFast-secured payments, and verified pros." />
+  <title>FastMove Gauteng — Professional Furniture Moving Services</title>
+  <meta name="description" content="FastMove Gauteng: Professional furniture moving services across Johannesburg, Sandton, Pretoria and all Gauteng areas. Owner-operated, reliable moving with instant quotes. Same-day service available." />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -79,7 +79,7 @@
     },
     "contactPoint": [{
       "@type": "ContactPoint",
-      "email": "investors@fastmove.click",
+      "email": "info@fastmove.click",
       "contactType": "customer service",
       "availableLanguage": ["en"]
     }]
@@ -107,7 +107,16 @@
     }
   }
   </script>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1211988334809399" crossorigin="anonymous"></script>
+  <!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TVQ75CV"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SR7GYEYVE0');
+</script>
+<!-- End Google Tag Manager -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1211988334809399" crossorigin="anonymous"></script>
 </head>
 
 <body class="bg-white text-ink antialiased">
@@ -124,13 +133,34 @@
   <!-- ================= NAVBAR ================= -->
   <header id="navbar" class="fixed inset-x-0 top-0 z-50 bg-white/95 backdrop-blur transition-shadow duration-300">
     <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8" aria-label="Main">
-      <!-- Logo -->
-      <a href="#top" class="flex shrink-0 items-center gap-3">
-        <img src="imgs/fastmove_08.png" alt="FastMove.Click" class="h-11 w-auto object-contain" />
-      </a>
+      <!-- Logo, Inline Quote Button & Contact Info Area -->
+      <div class="flex items-center gap-4 flex-wrap">
+        <a href="#top" class="flex shrink-0 items-center gap-3">
+          <img src="imgs/logo_05.JPG" alt="FastMove.Click" class="h-11 w-auto object-contain" />
+        </a>
+
+        <!-- Inline Get a Quote Button -->
+        <button type="button" onclick="openQuoteModal()"
+           class="rounded-full bg-gold px-5 py-2 text-sm font-bold text-navy-deep shadow-soft transition-all hover:bg-gold-dark hover:shadow-lg hover:-translate-y-0.5 flex items-center gap-1 shrink-0">
+          Get a Quote &rarr;
+        </button>
+
+        <!-- Big Bold Phone Numbers & Interactive Contact Links -->
+        <div class="hidden xl:flex items-center gap-4 text-sm">
+          <a href="tel:0798022161" class="font-black text-base text-ink hover:text-brand flex items-center gap-1 transition-colors whitespace-nowrap">
+            📞 079 802 2161 / 067 349 7522
+          </a>
+          <button type="button" onclick="openContactModal('WhatsApp')" class="font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 transition-colors bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 text-xs">
+            💬 WhatsApp Available
+          </button>
+          <button type="button" onclick="openContactModal('Email')" class="font-bold text-brand hover:text-brand-dark flex items-center gap-1 transition-colors bg-brand-tint/50 px-3 py-1 rounded-full border border-brand/25 text-xs">
+            ✉️ info@fastmove.click
+          </button>
+        </div>
+      </div>
 
       <!-- Desktop links -->
-      <div class="hidden items-center gap-8 lg:flex">
+      <div class="hidden items-center gap-6 lg:flex">
         <a href="#services" class="text-sm font-semibold text-muted transition-colors hover:text-brand">Services</a>
         <a href="blog/index.html" class="text-sm font-semibold text-muted transition-colors hover:text-brand">Blog</a>
         <a href="#pricing" class="text-sm font-semibold text-muted transition-colors hover:text-brand">Pricing</a>
@@ -140,17 +170,13 @@
         <a href="#contact" class="text-sm font-semibold text-muted transition-colors hover:text-brand">Contact</a>
       </div>
 
-      <!-- Desktop CTA -->
+      <!-- Desktop Currency Selector -->
       <div class="hidden items-center gap-3 lg:flex">
         <div class="relative flex items-center">
           <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3 h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           <select class="cc-select appearance-none rounded-full border border-line bg-surface py-2.5 pl-9 pr-8 text-sm font-bold text-ink outline-none transition-colors hover:border-brand focus:border-brand" aria-label="Choose your market and currency"></select>
           <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute right-3 h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
         </div>
-        <a href="https://fastmove.click/app" target="_blank" rel="noopener"
-           class="rounded-full bg-gold px-6 py-2.5 text-sm font-bold text-navy-deep shadow-soft transition-all hover:bg-gold-dark hover:shadow-lg hover:-translate-y-0.5">
-          Get a Quote
-        </a>
       </div>
 
       <!-- Mobile toggle -->
@@ -186,12 +212,16 @@
       </div>
     </div>
   </header>
-
+  
   <!-- ================= HERO ================= -->
   <section id="top" class="relative overflow-hidden bg-gradient-to-b from-brand-tint/70 via-white to-white pt-32 pb-16 sm:pt-36 lg:pt-40">
     <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+      
       <!-- Left -->
       <div class="reveal is-visible">
+        
+      <br>
+      <br>
         <!-- Trust badges -->
         <div class="mb-6 flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-navy shadow-soft ring-1 ring-line">
@@ -205,24 +235,36 @@
           </span>
         </div>
 
+        <!-- Contact Info -->
+        <div class="mb-6 flex flex-wrap items-center gap-4 text-sm">
+          <a href="tel:0798022161" class="font-black text-base text-ink hover:text-brand flex items-center gap-1 transition-colors whitespace-nowrap">
+            📞 079 802 2161 / 067 349 7522
+          </a>
+          <button type="button" onclick="openContactModal('WhatsApp')" class="font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 transition-colors bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 text-xs">
+            💬 WhatsApp Available
+          </button>
+          <button type="button" onclick="openContactModal('Email')" class="font-bold text-brand hover:text-brand-dark flex items-center gap-1 transition-colors bg-brand-tint/50 px-3 py-1 rounded-full border border-brand/25 text-xs">
+            ✉️ info@fastmove.click
+          </button>
+        </div>
+
         <h1 class="text-4xl font-black uppercase leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-6xl">
-          Moving, Restoration &amp; <span class="text-brand">Deep Cleaning</span> — One Trusted Marketplace
+          Gauteng Furniture Moving — <span class="text-brand">Professional & Reliable</span>
         </h1>
 
         <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-          FastMove.Click unites furniture moving, restoration, and deep carpet cleaning into a single super-app.
-          Request one job — or a bundle — get an instant upfront quote, and let verified local pros bid for your work.
-          PayFast-secured payments. Zero stress.
+          FastMove Gauteng: Professional furniture moving services across Sandton, Johannesburg, Pretoria and all Gauteng areas.
+          Owner-operated service with instant quotes, same-day availability, and guaranteed reliability.
         </p>
 
         <!-- CTAs -->
         <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-          <a href="https://fastmove.click/app" target="_blank" rel="noopener"
+          <button type="button" onclick="openQuoteModal()"
              class="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-8 py-4 text-base font-bold text-navy-deep shadow-soft transition-all hover:bg-gold-dark hover:-translate-y-0.5 hover:shadow-lg">
             Get a Quote
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-          </a>
-          <a id="callUsBtn" href="mailto:investors@fastmove.click"
+          </button>
+          <a id="callUsBtn" href="tel:0798022161"
              class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-brand px-8 py-4 text-base font-bold text-brand transition-all hover:bg-brand hover:text-white">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
             Call Us
@@ -318,7 +360,7 @@
 
       <p class="reveal mt-10 text-center text-sm text-muted">
         Secure your date with a deposit — pay the rest when the job is done, securely via PayFast. Not sure?
-        <a href="https://fastmove.click/app" target="_blank" rel="noopener" class="font-bold text-brand underline decoration-gold decoration-2 underline-offset-4 hover:text-brand-dark">Get a custom quote in minutes</a>.
+        <button onclick="openQuoteModal()" class="font-bold text-brand underline decoration-gold decoration-2 underline-offset-4 hover:text-brand-dark text-left">Get a custom quote in minutes</button>.
       </p>
     </div>
   </section>
@@ -456,7 +498,7 @@
             <tr>
               <th class="border-b border-line bg-white px-5 py-5 text-sm font-black uppercase tracking-wider text-muted">Feature</th>
               <th class="border-b border-line bg-brand px-5 py-5 text-center">
-                <img src="imgs/fastmove_08.png" alt="FastMove.Click" class="mx-auto h-9 w-auto object-contain" />
+                <img src="imgs/logo_05.JPG" alt="FastMove.Click" class="mx-auto h-9 w-auto object-contain" />
               </th>
               <th class="border-b border-line bg-white px-5 py-5 text-center text-sm font-black text-ink">Single-Service Site</th>
               <th class="border-b border-line bg-white px-5 py-5 text-center text-sm font-black text-ink">Classifieds (Craigslist / Yelp)</th>
@@ -483,16 +525,20 @@
           <p class="mt-5 text-lg leading-relaxed text-muted">
             FastMove.Click unifies moving, fixing, and cleaning so you never juggle 3–4 contractors, unpredictable costs, or unverified strangers again.
           </p>
-          <div class="mt-8 flex flex-col gap-4 sm:flex-row">
-            <a href="https://fastmove.click/app" target="_blank" rel="noopener"
-               class="inline-flex items-center justify-center gap-2 rounded-full bg-brand px-8 py-4 text-base font-bold text-white shadow-soft transition-all hover:bg-brand-dark hover:-translate-y-0.5 hover:shadow-lg">
-              Start a Request
-            </a>
-            <a href="mailto:investors@fastmove.click"
-               class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-gold px-8 py-4 text-base font-bold text-gold-dark transition-all hover:bg-gold hover:text-navy-deep">
-              Talk to Our Team
-            </a>
-          </div>
+            <div class="mt-8 flex flex-wrap gap-4">
+              <a href="https://fastmove.click/app" target="_blank" rel="noopener"
+                 class="inline-flex items-center justify-center gap-2 rounded-full bg-brand px-8 py-4 text-base font-bold text-white shadow-soft transition-all hover:bg-brand-dark hover:-translate-y-0.5 hover:shadow-lg">
+                Start a Request
+              </a>
+              <a href="tel:0798022161"
+                 class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-brand px-8 py-4 text-base font-bold text-brand transition-all hover:bg-brand hover:text-white">
+                📞 Call Us
+              </a>
+              <a href="https://wa.me/27798022161?text=FastMovEnquiry" target="_blank" rel="noopener"
+                 class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-green-600 px-8 py-4 text-base font-bold text-green-600 transition-all hover:bg-green-600 hover:text-white">
+                💬 WhatsApp
+              </a>
+            </div>
         </div>
 
         <ul id="whyUsList" class="reveal space-y-4"></ul>
@@ -507,7 +553,7 @@
         <!-- Brand -->
         <div class="lg:col-span-2">
           <div class="inline-flex rounded-2xl bg-white p-2">
-            <img src="imgs/fastmove_08.png" alt="FastMove.Click" class="h-11 w-auto object-contain" />
+            <img src="imgs/logo_05.JPG" alt="FastMove.Click" class="h-11 w-auto object-contain" />
           </div>
           <p class="mt-5 max-w-md text-sm leading-relaxed text-white/70">
             FastMove.Click is the next-gen home services &amp; moving marketplace — transforming fragmented household logistics into a single, trusted, high-margin ecosystem for furniture moving, restoration, and deep cleaning.
@@ -547,6 +593,7 @@
              <li><a href="privacy.html" class="text-white/75 transition-colors hover:text-gold">Privacy Policy</a></li>
              <li><a href="terms.html" class="text-white/75 transition-colors hover:text-gold">Terms of Service</a></li>
              <li><a href="contact.html" class="text-white/75 transition-colors hover:text-gold">Contact</a></li>
+             <li><a href="https://wa.me/27798022161?text=FastMovEnquiry" target="_blank" rel="noopener" class="text-white/75 transition-colors hover:text-gold">WhatsApp Us</a></li>
            </ul>
          </div>
        </div>
@@ -558,12 +605,55 @@
     </div>
   </footer>
 
+  <!-- ================= CONTACT MODAL ================= -->
+  <div id="contactModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div class="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-line">
+      <button onclick="closeContactModal()" class="absolute right-4 top-4 text-muted hover:text-ink text-xl font-bold p-1">&times;</button>
+      <h3 id="contactModalTitle" class="text-xl font-black text-ink mb-2">Get in Touch</h3>
+      <p class="text-sm text-muted mb-6">Leave your details and our team will get back to you immediately.</p>
+      
+      <form id="contactForm" onsubmit="submitContactForm(event)" class="flex flex-col gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Your Name</label>
+          <input type="text" id="contactName" required placeholder="John Doe" class="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink outline-none focus:border-brand" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Phone Number</label>
+          <input type="tel" id="contactPhone" required placeholder="079 802 2161" class="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink outline-none focus:border-brand" />
+        </div>
+        <button type="submit" class="mt-2 w-full rounded-full bg-brand py-3.5 text-sm font-bold text-white shadow-soft hover:bg-brand-dark transition-all">
+          Submit Enquiry
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= QUOTE APP MODAL ================= -->
+  <div id="quoteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-2 sm:p-6 backdrop-blur-md">
+    <div class="relative h-[90vh] w-[90vw] max-w-7xl rounded-3xl bg-white shadow-2xl border border-line flex flex-col overflow-hidden">
+      <!-- Top Bar of Modal -->
+      <div class="flex items-center justify-between border-b border-line px-6 py-3 bg-surface">
+        <div class="flex items-center gap-2">
+          <span class="h-3 w-3 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-bold uppercase tracking-wider text-ink">FastMove Calculator &amp; Booking</span>
+        </div>
+        <button onclick="closeQuoteModal()" class="rounded-full bg-gray-200 hover:bg-gray-300 p-1.5 text-ink transition-colors" aria-label="Close modal">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <!-- Frame -->
+      <iframe id="quoteFrame" src="" class="h-full w-full border-0"></iframe>
+    </div>
+  </div>
+
   <!-- ================= SCRIPTS ================= -->
   <script>
     // ---- Contact config ----
     // Swap in your real phone number to turn "Call Us" into a tap-to-call link:
     const PHONE = ""; // e.g. "+1 305 555 0199"
-    const EMAIL = "investors@fastmove.click";
+    const EMAIL = "info@fastmove.click";
     // "Get a Quote" target: production keeps /app (crawlable default); local dev
     // (localhost) routes to the locally running QuoteFramework on :3000.
     const BOOK_URL =
@@ -579,6 +669,52 @@
         el.href = "http://localhost:3000" + el.href.slice(linkBase.length);
       });
     })();
+
+    function openContactModal(type) {
+      const modal = document.getElementById("contactModal");
+      const title = document.getElementById("contactModalTitle");
+      if (title) title.textContent = type ? "Contact Us via " + type : "Get in Touch";
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+    function closeContactModal() {
+      const modal = document.getElementById("contactModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+    function submitContactForm(e) {
+      e.preventDefault();
+      const name = document.getElementById("contactName").value;
+      const phone = document.getElementById("contactPhone").value;
+      const message = encodeURIComponent(`Enquiry from ${name}: ${phone}`);
+      const whatsappUrl = `https://wa.me/27798022161?text=${message}`;
+      window.open(whatsappUrl, '_blank');
+      closeContactModal();
+      document.getElementById("contactForm").reset();
+    }
+    function openQuoteModal() {
+      const modal = document.getElementById("quoteModal");
+      const frame = document.getElementById("quoteFrame");
+      if (frame && !frame.src) {
+        frame.src = BOOK_URL;
+      }
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+    function closeQuoteModal() {
+      const modal = document.getElementById("quoteModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
     const callBtn = document.getElementById("callUsBtn");
     if (callBtn) {
       if (PHONE) {
@@ -1042,5 +1178,11 @@
       // If a CMP later loads Google Funding Options, it would set window.googletag or ads here.
     })();
    </script>
+
+  <!-- Floating WhatsApp button -->
+  <a href="https://wa.me/27798022161?text=FastMovEnquiry" target="_blank" rel="noopener" aria-label="Chat with FastMove on WhatsApp"
+     style="position:fixed;right:20px;bottom:20px;z-index:30;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:9999px;background:#25D366;box-shadow:0 10px 25px rgba(0,0,0,.25);color:#fff">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884a9.82 9.82 0 016.988 2.896 9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
 </body>
 </html>

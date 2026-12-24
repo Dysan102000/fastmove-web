@@ -1,157 +1,184 @@
 # FastMove.Click — AWS Hosting (S3 + CloudFront)
 
-Deployment runbook for hosting the **QuoteFramework** (`/app`) and **Quote
-DispatchHub** (`/dispatch`) on AWS, while keeping the Dynadot marketing root.
+Runbook for the **live** hosting of the **QuoteFramework** (`/app`), the
+**Quote DispatchHub** (`/dispatch`), and the **marketing site** (root, blog,
+legal, and the programmatic geo pages) on AWS S3 + CloudFront.
 
-> Status: **IaC prepared, not yet deployed.** The CloudFormation stack below is
-> ready but has NOT been applied. Run through this README when you are ready to
-> go live.
+> Status: **DEPLOYED / LIVE.** The marketing root, `/app`, and `/dispatch` are
+> all served from a single CloudFront distribution in front of three S3 buckets.
+> This replaced the previous "marketing on Dynadot, apps on Netlify" setup.
 
 The default/crawlable currency for all these surfaces is **ZAR** (South Africa).
 Do not change that when deploying.
 
 ---
 
-## Topology
+## Live topology
 
-A single CloudFront distribution fronts the whole domain:
+Everything is fronted by one existing CloudFront distribution (the domain already
+pointed at it, so no DNS change was required):
 
-| Request path      | Serves from                       | Notes                                             |
-|-------------------|-----------------------------------|---------------------------------------------------|
-| `/app/*`          | QuoteFramework S3 bucket          | Customer quote calculator (React/Vite SPA)        |
-| `/dispatch/*`     | Quote DispatchHub S3 bucket       | Provider dashboard (React/Vite SPA)               |
-| everything else   | Dynadot marketing site (custom origin) | Root + `/sandton`, `/midrand`, … geo pages     |
+| Resource | Value |
+|----------|-------|
+| AWS account | `860801567459` |
+| Region | `us-east-1` |
+| CloudFront distribution | `EFBRHOZ00Z97N` (`d3687p2ihlk4ie.cloudfront.net`) |
+| Aliases | `fastmove.click`, `www.fastmove.click` |
+| ACM certificate | `arn:aws:acm:us-east-1:860801567459:certificate/a16f8e46-95db-4ad1-9790-48d30f7078da` |
+| CloudFront Function | `fastmove-router` (viewer-request) |
 
-DNS at Dynadot CNAMEs `fastmove.click` (and `www.fastmove.click`) to the
-CloudFront distribution name.
+| Request path | Origin | S3 bucket |
+|--------------|--------|-----------|
+| `/app*` | `quote-origin` | `fastmove-quoteframework` (key prefix `app/`), OAC |
+| `/dispatch*` | `dispatch-origin` | `fastmove-dispatchhub` (key prefix `dispatch/`), OAC |
+| everything else | `fastmove-site-origin` | `fastmove-click-site-860801567459` (marketing root), OAC |
+
+All buckets are private; CloudFront reads them via **Origin Access Control**
+(OAC), not public access.
+
+### Why the runbook changed (important)
+
+The prepared template
+`deploy/cloudformation/fastmove-static-hosting.yaml` describes a **greenfield**
+deployment: it creates the two app buckets *and a brand-new CloudFront
+distribution* with marketing served from a **Dynadot custom origin**.
+
+That design could **not** be applied to the live account, because:
+
+1. `fastmove.click` / `www.fastmove.click` were already attached to an
+   **existing** distribution (`EFBRHOZ00Z97N`). CloudFront refuses to attach the
+   same alias to a second distribution ("incorrectly configured DNS record that
+   points to another CloudFront distribution").
+2. The live marketing root is actually served from **S3**
+   (`fastmove-click-site-860801567459`), not a Dynadot custom origin.
+
+So the live deployment was done by **extending the existing distribution**
+(adding the two S3 origins, `/app*` + `/dispatch*` behaviors, and the router
+function) and creating the app buckets/OACs/policies directly. The CloudFormation
+template is kept only as a **reference for a from-scratch rebuild** and is **NOT
+applied**. See "CloudFormation template status" below before using it.
 
 ---
 
-## Prerequisites
+## The CloudFront Function (why directory URLs work)
 
-- **AWS CLI 2.32.0+** and **short-term credentials**. From a shell run:
+The S3 REST origins do not serve directory indexes, so before this change
+`/blog/` (and any `/suburb/` geo page) returned **403**. A single viewer-request
+function, `fastmove-router`, rewrites URIs before the cache lookup:
 
-  ```
-  aws login
-  ```
+- `/app/...` or `/dispatch/...` with no file extension → `<prefix>/index.html`
+  (SPA fallback, so client-side routes deep-link correctly).
+- Any other path ending in `/` → append `index.html` (directory index).
+- Any other path with no file extension → append `/index.html`.
+- Paths with a file extension (`.js`, `.css`, `.png`, …) pass through unchanged.
 
-  (Auto-rotating credentials; valid ~12h. Non-interactive/browser-less:
-  `aws login --remote`.)
-
-- **ACM certificate** in **us-east-1** for `fastmove.click` / `www.fastmove.click`
-  (CloudFront requires the certificate in `us-east-1` regardless of bucket region).
+It is associated with the default behavior and both app behaviors.
 
 ---
 
-## 1. Build each SPA with the correct base path
+## Redeploying the SPAs (routine)
 
-Each Vite SPA must be built so its asset URLs resolve under its path prefix.
-Set the Vite `base` per app, rebuild, then upload the `dist/` to the bucket key
-prefix matching the path.
-
-- **QuoteFramework** → `base: "/app/"`, upload to S3 key prefix `app/`.
-- **Quote DispatchHub** → `base: "/dispatch/"`, upload to S3 key prefix
-  `dispatch/`.
-
-In `vite.config.ts` for each app set:
-
-```ts
-export default defineConfig({
-  base: "/app/", // QuoteFramework  |  "/dispatch/" for DispatchHub
-  // ...
-});
-```
-
-Then:
+The Vite `base` is already set (`QuoteFramework` → `/app/`, `Quote DispatchHub`
+→ `/dispatch/`). To ship a new build:
 
 ```powershell
-npm install
-npm run build          # outputs dist/
-```
+# From the workspace root
+npm run build                       # builds both SPAs into their dist/ folders
 
-`dist/index.html` and `dist/assets/*` will reference `/app/assets/...` etc.
-
----
-
-## 2. Deploy the CloudFormation stack
-
-```powershell
-aws cloudformation deploy `
-  --stack-name fastmove-static `
-  --template-file deploy/cloudformation/fastmove-static-hosting.yaml `
-  --parameter-overrides `
-      QuoteBucketName=fastmove-quoteframework `
-      DispatchBucketName=fastmove-dispatchhub `
-      DynadotOriginDomain=fastmove.click `
-      CertificateArn=arn:aws:acm:us-east-1:000000000000:certificate/xxxx `
-  --capabilities CAPABILITY_IAM
-```
-
-Capture the CloudFront distribution domain name from the stack outputs
-(`CloudFrontDomainName`), e.g. `d1234.cloudfront.net`.
-
----
-
-## 3. Upload the static builds
-
-```powershell
-# QuoteFramework -> bucket key prefix app/
 aws s3 sync "QuoteFramework\dist" "s3://fastmove-quoteframework/app" --delete
-
-# Quote DispatchHub -> bucket key prefix dispatch/
 aws s3 sync "Quote DispatchHub\dist" "s3://fastmove-dispatchhub/dispatch" --delete
-```
 
-CloudFront reads the buckets via **Origin Access Control (OAC)** — the buckets
-stay private.
+# Bust the CDN cache so the new hashed assets/HTML are served immediately
+aws cloudfront create-invalidation --distribution-id EFBRHOZ00Z97N --paths "/*"
+```
 
 ---
 
-## 4. DNS at Dynadot
+## Publishing the marketing site + geo pages
 
-Create **CNAME** records pointing `fastmove.click` and `www.fastmove.click` at the
-CloudFront distribution name (`d1234.cloudfront.net`).
+The marketing site, blog, legal pages, and all programmatic geo pages are served
+from `s3://fastmove-click-site-860801567459`. After editing `web/`, regenerate
+the geo pages and sync:
 
-After propagation the deployment is live:
-- `https://fastmove.click/app` → QuoteFramework
-- `https://fastmove.click/dispatch` → DispatchHub
-- `https://fastmove.click/` and `/sandton`, `/midrand`, … → Dynadot marketing pages
+```powershell
+npm run gen:geo   # regenerates web/<slug>/index.html and web/sitemap.xml
 
-> The marketing site's "Get a Quote" buttons (`BOOK_URL` = `https://fastmove.click`)
-> and the geo pages' embedded calculator (`APP_URL` =
-> `https://fastmove.click/app`) point at these paths and will work once DNS is live.
+aws s3 sync ".\web" "s3://fastmove-click-site-860801567459" `
+  --exclude "dev-tools/*" --exclude "deploy/*" --exclude "*.mjs" `
+  --exclude "AGENTS.md" --exclude ".gitignore"
+
+aws cloudfront create-invalidation --distribution-id EFBRHOZ00Z97N --paths "/*"
+```
+
+> Geo pages are generated from `web/geo-data.mjs` — never hand-edit the generated
+> `web/<slug>/index.html`. Edit the data table and re-run `npm run gen:geo`.
 
 ---
 
-## 5. Validate
+## Validate
 
-```
-aws cloudfront list-distributions --query "DistributionList.Items[?Id=='<id>'].Status"
+```powershell
+aws cloudfront get-distribution --id EFBRHOZ00Z97N --query "Distribution.Status"
 aws s3 ls "s3://fastmove-quoteframework/app"
-```
+aws s3 ls "s3://fastmove-dispatchhub/dispatch"
 
-Open `https://fastmove.click/app` and `https://fastmove.click/dispatch` in a
-browser and confirm the SPAs load (correct assets, no 403/404).
+# Expected 200s:
+#   https://fastmove.click/
+#   https://fastmove.click/app
+#   https://fastmove.click/dispatch
+#   https://fastmove.click/blog/
+#   https://fastmove.click/sandton/
+```
 
 ---
 
-## Update / rollback
+## DNS
 
-- Redeploy a new SPA build by re-running **Step 1** (`npm run build`) and
-  **Step 3** (`aws s3 sync --delete`).
-- Update infra: re-run the `aws cloudformation deploy` in Step 2 after editing
-  the template.
-- Rollback / teardown:
+No change was needed: `fastmove.click` (apex A records) and
+`www.fastmove.click` (CNAME → `d3687p2ihlk4ie.cloudfront.net`) already resolve to
+the distribution. The ACM certificate above covers both names.
 
-  ```
-  aws cloudformation delete-stack --stack-name fastmove-static
-  ```
+---
 
-  Then remove the Dynadot CNAME to restore original DNS.
+## CloudFormation template status
+
+`deploy/cloudformation/fastmove-static-hosting.yaml` is the **greenfield
+reference** and is intentionally **not applied**. Do not run
+`aws cloudformation deploy` with it against the live account as written: the
+bucket names already exist and the distribution aliases are already taken, so it
+would fail. Reconciling it into live IaC options:
+
+- **Import** the existing buckets/OACs/distribution into a stack (CloudFormation
+  resource import), or
+- **Rewrite** it to manage only the supporting resources (buckets, OACs, bucket
+  policies) while the distribution is updated via the CLI/console, or
+- Keep it as documentation of the from-scratch design.
+
+Either way, any rebuild must reproduce the `fastmove-router` function and the two
+`/app*` / `/dispatch*` behaviors described above.
+
+---
+
+## Teardown
+
+Removing the app paths without affecting the marketing root:
+
+```powershell
+aws cloudfront get-distribution-config --id EFBRHOZ00Z97N   # capture ETag
+# Remove /app* and /dispatch* behaviors + the two S3 origins from the config,
+# then update-distribution with --if-match <etag>
+
+aws s3 rm "s3://fastmove-quoteframework" --recursive
+aws s3 rm "s3://fastmove-dispatchhub" --recursive
+```
+
+Do **not** delete distribution `EFBRHOZ00Z97N` — it also serves the marketing
+root, blog, and geo pages.
 
 ---
 
 ## Files
 
-- `deploy/cloudformation/fastmove-static-hosting.yaml` — CloudFormation stack
+- `deploy/cloudformation/fastmove-static-hosting.yaml` — greenfield reference
+  template (not applied; see status above)
 - This runbook
