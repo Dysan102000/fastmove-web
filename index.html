@@ -12,6 +12,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
+  <!-- Mapbox CSS and JS -->
+  <link href="https://api.mapbox.com/mapbox-gl-js/v2.14.1/mapbox-gl.css" rel="stylesheet">
+  <script src="https://api.mapbox.com/mapbox-gl-js/v2.14.1/mapbox-gl.js"></script>
+  <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-geocoder/v5.0.0/mapbox-gl-geocoder.min.js"></script>
+  <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-geocoder/v5.0.0/mapbox-gl-geocoder.css" type="text/css">
+
   <!-- Tailwind CSS Play CDN (configured with your exact brand tokens) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -321,35 +327,61 @@
 
                 <button type="button" onclick="goToWizardStep(1)" class="relative z-10 flex flex-col items-center gap-1 text-center">
                   <span id="stepDot1" class="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-navy-deep ring-4 ring-white transition-colors"></span>
-                  <span id="stepLabel1" class="text-[10px] font-extrabold text-navy-deep leading-tight">Step 1:<br/>Route &amp; Size</span>
+                  <span id="stepLabel1" class="text-[9px] font-extrabold text-navy-deep leading-tight">Pickup</span>
                 </button>
                 <button type="button" onclick="goToWizardStep(2)" class="relative z-10 flex flex-col items-center gap-1 text-center">
                   <span id="stepDot2" class="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-line ring-4 ring-white transition-colors"></span>
-                  <span id="stepLabel2" class="text-[10px] font-semibold text-muted leading-tight">Step 2:<br/>Items</span>
+                  <span id="stepLabel2" class="text-[9px] font-semibold text-muted leading-tight">Drop-off</span>
                 </button>
                 <button type="button" onclick="goToWizardStep(3)" class="relative z-10 flex flex-col items-center gap-1 text-center">
                   <span id="stepDot3" class="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-line ring-4 ring-white transition-colors"></span>
-                  <span id="stepLabel3" class="text-[10px] font-semibold text-muted leading-tight">Step 3:<br/>Timing</span>
+                  <span id="stepLabel3" class="text-[9px] font-semibold text-muted leading-tight">Size</span>
                 </button>
                 <button type="button" onclick="goToWizardStep(4)" class="relative z-10 flex flex-col items-center gap-1 text-center">
                   <span id="stepDot4" class="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-line ring-4 ring-white transition-colors"></span>
-                  <span id="stepLabel4" class="text-[10px] font-semibold text-muted leading-tight">Step 4:<br/>Price</span>
+                  <span id="stepLabel4" class="text-[9px] font-semibold text-muted leading-tight">Items</span>
+                </button>
+                <button type="button" onclick="goToWizardStep(5)" class="relative z-10 flex flex-col items-center gap-1 text-center">
+                  <span id="stepDot5" class="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-line ring-4 ring-white transition-colors"></span>
+                  <span id="stepLabel5" class="text-[9px] font-semibold text-muted leading-tight">Timing</span>
+                </button>
+                <button type="button" onclick="goToWizardStep(6)" class="relative z-10 flex flex-col items-center gap-1 text-center">
+                  <span id="stepDot6" class="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-line ring-4 ring-white transition-colors"></span>
+                  <span id="stepLabel6" class="text-[9px] font-semibold text-muted leading-tight">Price</span>
                 </button>
               </div>
             </div>
 
-            <!-- STEP 1: Route & Size -->
+            <!-- STEP 1: Pickup Location -->
             <div id="wizardStep1" class="space-y-3.5">
-              <div>
+              <div class="relative">
                 <label for="wzPickup" class="mb-1 block text-xs font-bold text-ink">Pickup Suburb</label>
-                <input id="wzPickup" type="text" placeholder="e.g., Lehae / Sandton"
-                       class="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-ink outline-none transition-colors focus:border-brand focus:bg-white" />
+                <div id="geocoderPickup" class="w-full"></div>
+                <input id="wzPickup" type="hidden" />
               </div>
-              <div>
+              <div id="mapPickup" class="h-40 w-full rounded-xl border border-line bg-surface overflow-hidden"></div>
+              <button type="button" onclick="wizardNext(1)"
+                      class="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-gold py-3 text-sm font-extrabold text-navy-deep shadow-sm transition-all hover:bg-gold-dark">
+                Next: Drop-off Location &rarr;
+              </button>
+            </div>
+
+            <!-- STEP 2: Drop-off Location -->
+            <div id="wizardStep2" class="hidden space-y-3.5">
+              <div class="relative">
                 <label for="wzDropoff" class="mb-1 block text-xs font-bold text-ink">Drop-off Suburb</label>
-                <input id="wzDropoff" type="text" placeholder="e.g., Palm Ridge / Pretoria"
-                       class="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-ink outline-none transition-colors focus:border-brand focus:bg-white" />
+                <div id="geocoderDropoff" class="w-full"></div>
+                <input id="wzDropoff" type="hidden" />
               </div>
+              <div id="mapDropoff" class="h-40 w-full rounded-xl border border-line bg-surface overflow-hidden"></div>
+              <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="goToWizardStep(1)" class="w-1/3 rounded-xl border border-line bg-surface py-3 text-xs font-bold text-ink hover:bg-line">&larr; Back</button>
+                <button type="button" onclick="wizardNext(2)" class="w-2/3 rounded-xl bg-gold py-3 text-sm font-extrabold text-navy-deep hover:bg-gold-dark">Next: Move Size &rarr;</button>
+              </div>
+            </div>
+
+            <!-- STEP 3: Move Size & Date -->
+            <div id="wizardStep3" class="hidden space-y-3.5">
               <div>
                 <label for="wzSize" class="mb-1 block text-xs font-bold text-ink">Move Size</label>
                 <select id="wzSize" class="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-semibold text-ink outline-none focus:border-brand focus:bg-white">
@@ -365,15 +397,18 @@
                 <input id="wzDate" type="date"
                        class="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-semibold text-ink outline-none focus:border-brand focus:bg-white" />
               </div>
-              <p id="wzErr1" class="hidden text-xs font-semibold text-rose-600"></p>
-              <button type="button" onclick="wizardNext(1)"
-                      class="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-gold py-3 text-sm font-extrabold text-navy-deep shadow-sm transition-all hover:bg-gold-dark">
-                Next: Choose Inventory &rarr;
-              </button>
+              <p id="wzErr3" class="hidden text-xs font-semibold text-rose-600"></p>
+              <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="goToWizardStep(2)" class="w-1/3 rounded-xl border border-line bg-surface py-3 text-xs font-bold text-ink hover:bg-line">&larr; Back</button>
+                <button type="button" onclick="wizardNext(3)"
+                        class="w-2/3 flex items-center justify-center gap-2 rounded-xl bg-gold py-3 text-sm font-extrabold text-navy-deep shadow-sm transition-all hover:bg-gold-dark">
+                  Next: Choose Items &rarr;
+                </button>
+              </div>
             </div>
 
-            <!-- STEP 2: Inventory & Helpers -->
-            <div id="wizardStep2" class="hidden space-y-3.5">
+            <!-- STEP 4: Inventory & Helpers -->
+            <div id="wizardStep4" class="hidden space-y-3.5">
               <p class="text-xs font-semibold text-muted">Select your main items or add extra helpers:</p>
               <div class="grid grid-cols-2 gap-2 text-xs">
                 <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface p-2.5 font-semibold text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-tint/40">
@@ -414,13 +449,13 @@
                 </div>
               </div>
               <div class="flex gap-2.5 pt-1">
-                <button type="button" onclick="goToWizardStep(1)" class="w-1/3 rounded-xl border border-line bg-surface py-3 text-xs font-bold text-ink hover:bg-line">&larr; Back</button>
-                <button type="button" onclick="wizardNext(2)" class="w-2/3 rounded-xl bg-gold py-3 text-sm font-extrabold text-navy-deep hover:bg-gold-dark">Next: Timing &rarr;</button>
+                <button type="button" onclick="goToWizardStep(3)" class="w-1/3 rounded-xl border border-line bg-surface py-3 text-xs font-bold text-ink hover:bg-line">&larr; Back</button>
+                <button type="button" onclick="wizardNext(4)" class="w-2/3 rounded-xl bg-gold py-3 text-sm font-extrabold text-navy-deep hover:bg-gold-dark">Next: Timing &rarr;</button>
               </div>
             </div>
 
-            <!-- STEP 3: Timing & Contact -->
-            <div id="wizardStep3" class="hidden space-y-3.5">
+            <!-- STEP 5: Timing & Contact -->
+            <div id="wizardStep5" class="hidden space-y-3.5">
               <div>
                 <label for="wzWindow" class="mb-1 block text-xs font-bold text-ink">Preferred Arrival Window</label>
                 <select id="wzWindow" class="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-semibold text-ink">
@@ -438,15 +473,15 @@
                 <label for="wzPhone" class="mb-1 block text-xs font-bold text-ink">Phone / WhatsApp Number</label>
                 <input id="wzPhone" type="tel" placeholder="e.g., 079 802 2161" class="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-ink outline-none focus:border-brand focus:bg-white" />
               </div>
-              <p id="wzErr3" class="hidden text-xs font-semibold text-rose-600"></p>
+              <p id="wzErr5" class="hidden text-xs font-semibold text-rose-600"></p>
               <div class="flex gap-2.5 pt-1">
-                <button type="button" onclick="goToWizardStep(2)" class="w-1/3 rounded-xl border border-line bg-surface py-3 text-xs font-bold text-ink hover:bg-line">&larr; Back</button>
-                <button type="button" onclick="wizardNext(3)" class="w-2/3 rounded-xl bg-gold py-3 text-sm font-extrabold text-navy-deep hover:bg-gold-dark">Calculate Quote &rarr;</button>
+                <button type="button" onclick="goToWizardStep(4)" class="w-1/3 rounded-xl border border-line bg-surface py-3 text-xs font-bold text-ink hover:bg-line">&larr; Back</button>
+                <button type="button" onclick="wizardNext(5)" class="w-2/3 rounded-xl bg-gold py-3 text-sm font-extrabold text-navy-deep hover:bg-gold-dark">Calculate Quote &rarr;</button>
               </div>
             </div>
 
-            <!-- STEP 4: Guaranteed Estimate Summary -->
-            <div id="wizardStep4" class="hidden space-y-3">
+            <!-- STEP 6: Guaranteed Estimate Summary -->
+            <div id="wizardStep6" class="hidden space-y-3">
               <div class="rounded-2xl border border-brand/20 bg-brand-tint/40 p-4">
                 <div class="flex items-center justify-between text-xs text-muted">
                   <span>Route</span>
@@ -803,98 +838,176 @@
 
     function goToWizardStep(step) {
       currentWizardStep = step;
-      [1, 2, 3, 4].forEach((n) => {
+      [1, 2, 3, 4, 5, 6].forEach((n) => {
         const panel = document.getElementById("wizardStep" + n);
         const dot = document.getElementById("stepDot" + n);
         const label = document.getElementById("stepLabel" + n);
-        panel.classList.toggle("hidden", n !== step);
-        if (n <= step) {
-          dot.classList.add("bg-navy-deep");
-          dot.classList.remove("bg-line");
-          label.classList.add("text-navy-deep", "font-extrabold");
-          label.classList.remove("text-muted", "font-semibold");
-        } else {
-          dot.classList.remove("bg-navy-deep");
-          dot.classList.add("bg-line");
-          label.classList.remove("text-navy-deep", "font-extrabold");
-          label.classList.add("text-muted", "font-semibold");
+        if (panel) panel.classList.toggle("hidden", n !== step);
+        if (dot) {
+          if (n <= step) {
+            dot.classList.add("bg-navy-deep");
+            dot.classList.remove("bg-line");
+            label.classList.add("text-navy-deep", "font-extrabold");
+            label.classList.remove("text-muted", "font-semibold");
+          } else {
+            dot.classList.remove("bg-navy-deep");
+            dot.classList.add("bg-line");
+            label.classList.remove("text-navy-deep", "font-extrabold");
+            label.classList.add("text-muted", "font-semibold");
+          }
         }
       });
-      const pct = { 1: "12%", 2: "38%", 3: "68%", 4: "100%" }[step];
+
+      const pct = { 1: "5%", 2: "20%", 3: "40%", 4: "60%", 5: "80%", 6: "100%" }[step];
       document.getElementById("wizardProgressBar").style.width = pct;
-      if (step === 4) calculateWizardQuote();
+
+      // Initialize maps when needed
+      if (step === 1 && !mapPickup) {
+        setTimeout(() => {
+          const res = initMap('mapPickup', null, (c) => pickupCoords = c);
+          mapPickup = res.map;
+          markerPickup = res.marker;
+          initGeocoder('geocoderPickup', 'wzPickup', mapPickup, markerPickup, (c) => pickupCoords = c);
+        }, 100);
+      }
+      if (step === 2 && !mapDropoff) {
+        setTimeout(() => {
+          const res = initMap('mapDropoff', null, (c) => dropoffCoords = c);
+          mapDropoff = res.map;
+          markerDropoff = res.marker;
+          initGeocoder('geocoderDropoff', 'wzDropoff', mapDropoff, markerDropoff, (c) => dropoffCoords = c);
+        }, 100);
+      }
     }
 
     function wizardNext(step) {
       if (step === 1) {
-        const pickup = document.getElementById("wzPickup").value.trim();
-        const dropoff = document.getElementById("wzDropoff").value.trim();
-        const err = document.getElementById("wzErr1");
-        if (!pickup || !dropoff) {
-          err.textContent = "Please enter both your pickup and drop-off suburbs.";
-          err.classList.remove("hidden");
-          return;
-        }
-        err.classList.add("hidden");
+        if (!pickupCoords) { alert("Please select a pickup location."); return; }
         goToWizardStep(2);
       } else if (step === 2) {
+        if (!dropoffCoords) { alert("Please select a drop-off location."); return; }
         goToWizardStep(3);
       } else if (step === 3) {
-        const name = document.getElementById("wzName").value.trim();
-        const phone = document.getElementById("wzPhone").value.trim();
-        const err = document.getElementById("wzErr3");
-        if (!name || !phone) {
-          err.textContent = "Please add your name and phone number to view your locked quote.";
-          err.classList.remove("hidden");
+        const size = document.getElementById("wzSize").value;
+        const date = document.getElementById("wzDate").value;
+        if (!date) {
+          document.getElementById("wzErr3").textContent = "Please pick a date.";
+          document.getElementById("wzErr3").classList.remove("hidden");
           return;
         }
-        err.classList.add("hidden");
+        document.getElementById("wzErr3").classList.add("hidden");
         goToWizardStep(4);
+      } else if (step === 4) {
+        goToWizardStep(5);
+      } else if (step === 5) {
+        const name = document.getElementById("wzName").value.trim();
+        const phone = document.getElementById("wzPhone").value.trim();
+        if (!name || !phone) {
+          document.getElementById("wzErr5").textContent = "Please provide your name and phone.";
+          document.getElementById("wzErr5").classList.remove("hidden");
+          return;
+        }
+        document.getElementById("wzErr5").classList.add("hidden");
+        calculateWizardQuote();
+        goToWizardStep(6);
       }
     }
 
-    function calculateWizardQuote() {
-      const pickup = document.getElementById("wzPickup").value.trim();
-      const dropoff = document.getElementById("wzDropoff").value.trim();
-      const sizeSel = document.getElementById("wzSize");
-      const sizeLabel = sizeSel.options[sizeSel.selectedIndex].text;
-      const baseUsd = Number(sizeSel.options[sizeSel.selectedIndex].dataset.base || 225);
-      const date = document.getElementById("wzDate").value;
-      const win = document.getElementById("wzWindow").value;
-      const name = document.getElementById("wzName").value.trim();
-      const phone = document.getElementById("wzPhone").value.trim();
-      const helpers = Number(document.getElementById("wzHelpers").value);
-      const stairs = Number(document.getElementById("wzStairs").value);
+    // Mapbox Token (Public)
+    mapboxgl.accessToken = 'pk.eyJ1IjoicGxhY2Vob2xkZXIta2V5IiwiYSI6ImNsMGNsa3Z2bTBhNjYydm1xNWx6NHZuenIifQ.placeholder_signature_for_mapbox';
 
-      const selectedItems = [];
-      let itemsUsd = 0;
-      document.querySelectorAll(".wz-item:checked").forEach((cb) => {
-        selectedItems.push(cb.dataset.label);
-        itemsUsd += Number(cb.dataset.usd || 0);
+    function initMap(mapId, coords, onMove) {
+      const map = new mapboxgl.Map({
+        container: mapId,
+        style: 'mapbox://styles/mapbox/streets-v11',
+        center: coords || [28.0473, -26.2041], // Johannesburg default
+        zoom: 12
       });
 
-      const helpersUsd = helpers * 40;
-      const stairsUsd = stairs * 25;
-      const subtotalLocal = roundNice(toLocal(baseUsd + itemsUsd + helpersUsd + stairsUsd));
-      const vatLocal = Math.round(subtotalLocal * 0.15);
-      const totalLocal = subtotalLocal + vatLocal; // exact sum, no rounding discrepancy
+      const marker = new mapboxgl.Marker({ draggable: true, color: "#E0A32B" })
+        .setLngLat(coords || [28.0473, -26.2041])
+        .addTo(map);
 
-      document.getElementById("wzSumRoute").textContent = `${pickup} → ${dropoff}`;
-      document.getElementById("wzSumSize").textContent = sizeLabel;
-      document.getElementById("wzSumSub").textContent = fmtExact(subtotalLocal);
-      document.getElementById("wzSumVat").textContent = fmtExact(vatLocal);
-      document.getElementById("wzSumTotal").textContent = fmtExact(totalLocal);
+      marker.on('dragend', () => {
+        const lngLat = marker.getLngLat();
+        onMove([lngLat.lng, lngLat.lat]);
+      });
 
-      const waText = encodeURIComponent(
-        `Hi FastMove.click, I'd like to lock in this quote:\n` +
-        `• Name: ${name} (${phone})\n` +
-        `• Route: ${pickup} → ${dropoff}\n` +
-        `• Size: ${sizeLabel}\n` +
-        `• Date: ${date} (${win})\n` +
-        `• Items: ${selectedItems.join(", ") || "Standard load"}\n` +
-        `• Estimated Total (incl. 15% VAT): ${fmtExact(totalLocal)}`
-      );
-      document.getElementById("wzWhatsappBook").href = `https://wa.me/27798022161?text=${waText}`;
+      return { map, marker };
+    }
+
+    function initGeocoder(containerId, inputId, map, marker, onSelect) {
+      const geocoder = new MapboxGeocoder({
+        accessToken: mapboxgl.accessToken,
+        mapboxgl: mapboxgl,
+        placeholder: 'Search suburb or street...',
+        countries: 'za',
+        proximity: { longitude: 28.0473, latitude: -26.2041 }
+      });
+
+      document.getElementById(containerId).appendChild(geocoder.onAdd(map));
+
+      geocoder.on('result', (e) => {
+        const coords = e.result.center;
+        marker.setLngLat(coords);
+        map.flyTo({ center: coords });
+        document.getElementById(inputId).value = e.result.place_name;
+        onSelect(coords);
+      });
+    }
+
+    async function calculateWizardQuote() {
+      // 1. Precise Distance Calculation
+      const lat1 = pickupCoords[1], lon1 = pickupCoords[0];
+      const lat2 = dropoffCoords[1], lon2 = dropoffCoords[0];
+      const R = 6371; // km
+      const dLat = (lat2-lat1)*Math.PI/180;
+      const dLon = (lon2-lon1)*Math.PI/180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      const straightLine = R * c;
+      const distance = Math.round(straightLine * 1.38); // Calibrated road curvature factor
+
+      // 2. Base Pricing Logic
+      const sizeBaseUsd = parseFloat(document.getElementById("wzSize").selectedOptions[0].getAttribute("data-base"));
+      const sizeBaseZar = sizeBaseUsd * 19; // Baseline conversion
+      
+      // 3. Distance Surcharge (R18.50/km after first 15km)
+      const distanceSurcharge = Math.max(0, (distance - 15) * 18.50);
+
+      // 4. Fuel Surcharge (R25/L at ~5km/L)
+      const fuelCost = (distance / 5) * 25;
+
+      // 5. Add-ons
+      let addonsZar = 0;
+      document.querySelectorAll(".wz-item:checked").forEach(cb => {
+        addonsZar += parseFloat(cb.getAttribute("data-usd")) * 19;
+      });
+      const helpers = parseInt(document.getElementById("wzHelpers").value) * 450;
+      const stairs = parseInt(document.getElementById("wzStairs").value) * 250;
+
+      const subtotal = sizeBaseZar + distanceSurcharge + fuelCost + addonsZar + helpers + stairs;
+      const vat = subtotal * 0.15;
+      const total = subtotal + vat;
+
+      // Update UI
+      document.getElementById("wzSumRoute").textContent = `${distance} km total`;
+      document.getElementById("wzSumSize").textContent = document.getElementById("wzSize").selectedOptions[0].text;
+      document.getElementById("wzSumSub").textContent = "R " + Math.round(subtotal).toLocaleString();
+      document.getElementById("wzSumVat").textContent = "R " + Math.round(vat).toLocaleString();
+      document.getElementById("wzSumTotal").textContent = "R " + Math.round(total).toLocaleString();
+
+      // WhatsApp link
+      const msg = `Hi FastMove.click, I'd like to book a move.\n\n` +
+                  `*Details:*\n` +
+                  `• Route: ${document.getElementById("wzPickup").value} to ${document.getElementById("wzDropoff").value} (${distance}km)\n` +
+                  `• Size: ${document.getElementById("wzSumSize").textContent}\n` +
+                  `• Date: ${document.getElementById("wzDate").value}\n` +
+                  `• Total: R ${Math.round(total).toLocaleString()}\n\n` +
+                  `My name is ${document.getElementById("wzName").value}.`;
+      document.getElementById("wzWhatsappBook").href = `https://wa.me/27798022161?text=${encodeURIComponent(msg)}`;
     }
 
     // Populate currency selects
